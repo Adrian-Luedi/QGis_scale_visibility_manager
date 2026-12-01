@@ -3,7 +3,7 @@
 QGIS plugin for editing scale-dependent visibility (SDV) for map layers and labels in one dockable table.  
 QGIS-Plugin zur Bearbeitung der massstabsabhängigen Sichtbarkeit (SDV) von Layern und Beschriftungen in einer andockbaren Tabelle.
 
-**Version:** 1.2.3  
+**Version:** 1.3.0  
 **Requires / Voraussetzung:** QGIS 3.22 or newer / oder neuer  
 **Languages / Sprachen:** German and English; selected from the QGIS interface language (other languages fall back to English).
 
@@ -19,6 +19,10 @@ QGIS-Plugin zur Bearbeitung der massstabsabhängigen Sichtbarkeit (SDV) von Laye
 - Mehrere Layer auswählen und deren Geometrie-Massstabsgrenzen gemeinsam setzen.
 - Spaltenbreiten per Maus anpassen; sie werden in den QGIS-Einstellungen gespeichert.
 - Checkboxen in den SDV-Spalten zentriert.
+- Layerpfade mit Gruppen zur Unterscheidung gleichnamiger Layer.
+- Präzise Massstabseingaben (6 Dezimalstellen); unveränderte Werte werden nicht geschrieben.
+- Ungültige Eingaben werden rot markiert, ohne modalen Dialog.
+- Aktualisierung bei Layer-Umbenennung und Änderungen der Massstabsgrenzen.
 - Änderungen werden unmittelbar auf die Layer angewendet. Das QGIS-Projekt anschliessend speichern, damit sie dauerhaft im Projekt erhalten bleiben.
 
 ### Installation
@@ -50,6 +54,10 @@ Die Werte sind **Nenner**: `5000` bedeutet `1:5'000`. **Min** bezeichnet die her
 - Select multiple layers to apply common geometry scale limits.
 - Resize columns by dragging their headers; widths persist in QGIS settings.
 - Centered checkboxes for SDV controls.
+- Layer paths include group names to distinguish duplicate layer names.
+- Precise scale input (6 decimal places); unchanged values are not written.
+- Invalid entries are marked in red without a modal dialog.
+- Refreshes on layer renaming and scale-range changes.
 - Changes apply immediately to layers. **Save the QGIS project** to persist them in the project file.
 
 ### Installation

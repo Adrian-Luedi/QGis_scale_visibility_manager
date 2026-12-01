@@ -2,13 +2,13 @@
 # Scale Visibility Manager - QGIS plugin
 # Distributed under the GNU General Public License, version 2 or later.
 
-from qgis.PyQt.QtCore import Qt, QTimer, QSettings, QLocale
+from qgis.PyQt.QtCore import Qt, QTimer, QSettings, QLocale, QSignalBlocker
 from qgis.PyQt.QtWidgets import (
     QAction, QDockWidget, QWidget, QVBoxLayout, QHBoxLayout, QLabel,
     QTableWidget, QTableWidgetItem, QHeaderView, QAbstractItemView,
-    QPushButton, QDoubleSpinBox, QCheckBox, QMessageBox
+    QPushButton, QDoubleSpinBox, QCheckBox, QMessageBox, QStyle
 )
-from qgis.core import QgsProject, QgsMapLayer, QgsVectorLayer, QgsVectorLayerSimpleLabeling, QgsApplication
+from qgis.core import QgsProject, QgsVectorLayer, QgsVectorLayerSimpleLabeling, QgsApplication
 
 
 # The locale follows the language selected in QGIS, not the OS language.
@@ -22,6 +22,8 @@ TRANSLATIONS = {
         'selected_min': 'Auswahl: Min 1:', 'selected_max': 'Max 1:',
         'apply': 'Auf Auswahl anwenden', 'refresh': 'Liste aktualisieren',
         'unsupported': 'Nur einfache Vektor-Beschriftungen werden unterstützt.',
+        'unsupported_help': 'Hinweis: Regelbasierte Labels sind nicht direkt bearbeitbar (graue Felder).',
+        'invalid_inline': 'Ungültiger Massstabsbereich: Min muss mindestens so gross wie Max sein.',
         'invalid': 'Ungültiger Bereich',
         'invalid_message': 'Der Nenner für Max (hineingezoomt) darf nicht grösser als Min (herausgezoomt) sein.',
         'invalid_label': 'Ungültiger Label-Bereich',
@@ -38,6 +40,8 @@ TRANSLATIONS = {
         'selected_min': 'Selection: Min 1:', 'selected_max': 'Max 1:',
         'apply': 'Apply to selection', 'refresh': 'Refresh list',
         'unsupported': 'Only simple vector labeling is supported.',
+        'unsupported_help': 'Note: Rule-based labels cannot be edited here (greyed-out fields).',
+        'invalid_inline': 'Invalid scale range: Min must be greater than or equal to Max.',
         'invalid': 'Invalid range',
         'invalid_message': 'The Max (zoomed in) denominator must not exceed Min (zoomed out).',
         'invalid_label': 'Invalid label range',
@@ -68,6 +72,10 @@ class ScaleVisibilityManager:
         self._refreshing = False
         self._language = qgis_language()
         self._connections = []
+        self._layer_connections = {}
+        self._width_timer = QTimer()
+        self._width_timer.setSingleShot(True)
+        self._width_timer.timeout.connect(self._save_column_widths)
         self._timer = QTimer()
         self._timer.setSingleShot(True)
         self._timer.timeout.connect(self.refresh)
@@ -76,7 +84,8 @@ class ScaleVisibilityManager:
         return TRANSLATIONS[self._language][key]
 
     def initGui(self):
-        self.action = QAction(self.tr('title'), self.iface.mainWindow())
+        icon = self.iface.mainWindow().style().standardIcon(QStyle.StandardPixmap.SP_FileDialogDetailedView)
+        self.action = QAction(icon, self.tr('title'), self.iface.mainWindow())
         self.action.triggered.connect(self.show_dock)
         self.iface.addPluginToMenu('&Scale Visibility Manager', self.action)
         self.iface.addToolBarIcon(self.action)
@@ -87,11 +96,14 @@ class ScaleVisibilityManager:
                 self._connections.append(signal)
             except (AttributeError, TypeError):
                 pass
+        self._sync_layer_signals()
         project.cleared.connect(self.schedule_refresh)
         self._connections.append(project.cleared)
 
     def unload(self):
         self._timer.stop()
+        self._width_timer.stop()
+        self._disconnect_layer_signals()
         for signal in self._connections:
             try:
                 signal.disconnect(self.schedule_refresh)
@@ -108,8 +120,42 @@ class ScaleVisibilityManager:
             self.iface.removeToolBarIcon(self.action)
             self.action.deleteLater()
 
+    def _disconnect_layer_signals(self):
+        for connections in self._layer_connections.values():
+            for signal, callback in connections:
+                try:
+                    signal.disconnect(callback)
+                except (RuntimeError, TypeError):
+                    pass
+        self._layer_connections.clear()
+
+    def _sync_layer_signals(self):
+        layers = QgsProject.instance().mapLayers()
+        for lid in list(self._layer_connections):
+            if lid not in layers:
+                for signal, callback in self._layer_connections.pop(lid):
+                    try:
+                        signal.disconnect(callback)
+                    except (RuntimeError, TypeError):
+                        pass
+        for lid, layer in layers.items():
+            if lid in self._layer_connections:
+                continue
+            connections = []
+            for name in ('nameChanged', 'scaleRangeChanged', 'scaleBasedVisibilityChanged',
+                         'labelingChanged', 'labelsEnabledChanged'):
+                signal = getattr(layer, name, None)
+                if signal is not None:
+                    try:
+                        signal.connect(self.schedule_refresh)
+                        connections.append((signal, self.schedule_refresh))
+                    except (AttributeError, TypeError):
+                        pass
+            self._layer_connections[lid] = connections
+
     def schedule_refresh(self, *args):
-        self._timer.start(150)
+        if not self._refreshing:
+            self._timer.start(200)
 
     def show_dock(self):
         language = qgis_language()
@@ -133,11 +179,12 @@ class ScaleVisibilityManager:
         root = QWidget()
         layout = QVBoxLayout(root)
         layout.addWidget(QLabel(self.tr('help')))
+        layout.addWidget(QLabel(self.tr('unsupported_help')))
         self.table = QTableWidget(0, 7)
         self.table.setHorizontalHeaderLabels([self.tr(k) for k in ('layer', 'sdv', 'min', 'max', 'label_sdv', 'label_min', 'label_max')])
         # All columns are resizable by dragging the header separators.
         header = self.table.horizontalHeader()
-        header.setSectionResizeMode(QHeaderView.Interactive)
+        header.setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
         header.setStretchLastSection(False)
         defaults = (230, 105, 115, 115, 155, 115, 115)
         settings = QSettings()
@@ -145,8 +192,8 @@ class ScaleVisibilityManager:
             saved = settings.value('ScaleVisibilityManager/column_width_{}'.format(col), default, type=int)
             self.table.setColumnWidth(col, max(45, min(saved, 2000)))
         header.sectionResized.connect(self._column_resized)
-        self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
-        self.table.setSelectionMode(QAbstractItemView.ExtendedSelection)
+        self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.table.setAlternatingRowColors(True)
         layout.addWidget(self.table)
         controls = QHBoxLayout()
@@ -164,10 +211,10 @@ class ScaleVisibilityManager:
         refresh_btn.clicked.connect(self.refresh)
         layout.addWidget(refresh_btn)
         self.dock.setWidget(root)
-        self.iface.addDockWidget(Qt.RightDockWidgetArea, self.dock)
+        self.iface.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.dock)
 
     def _column_resized(self, column, old_size, new_size):
-        QSettings().setValue('ScaleVisibilityManager/column_width_{}'.format(column), new_size)
+        self._width_timer.start(400)
 
     def _save_column_widths(self):
         if self.table is None:
@@ -182,9 +229,20 @@ class ScaleVisibilityManager:
         spin.setRange(0, 1000000000000)
         spin.setSingleStep(1000)
         spin.setValue(value)
+        spin.setProperty("last_displayed_value", spin.value())
         spin.setGroupSeparatorShown(True)
         spin.setMinimumWidth(120)
         return spin
+
+    def _commit_spin(self, widget, setter):
+        """Avoid writing a rounded display value when nothing was edited."""
+        value = widget.value()
+        previous = widget.property("last_displayed_value")
+        if previous is not None and value == previous:
+            return
+        setter(value)
+        if not widget.property("invalid"):
+            widget.setProperty("last_displayed_value", value)
 
     def _layers_in_tree(self):
         from qgis.core import QgsLayerTreeLayer
@@ -193,56 +251,91 @@ class ScaleVisibilityManager:
                 yield node.layer(), node
 
     def refresh(self):
-        if self.table is None:
+        if self.table is None or self._refreshing:
             return
         self._refreshing = True
-        selected_ids = set()
-        for idx in self.table.selectionModel().selectedRows():
-            item = self.table.item(idx.row(), 0)
-            if item:
-                selected_ids.add(item.data(Qt.UserRole))
-        self.table.setRowCount(0)
-        for layer, node in self._layers_in_tree():
-            row = self.table.rowCount()
-            self.table.insertRow(row)
-            item = QTableWidgetItem(layer.name())
-            item.setData(Qt.UserRole, layer.id())
-            item.setToolTip(layer.id())
-            item.setFlags(item.flags() & ~Qt.ItemIsEditable)
-            self.table.setItem(row, 0, item)
-            enabled = QCheckBox()
-            enabled.setChecked(layer.hasScaleBasedVisibility())
-            enabled.stateChanged.connect(lambda state, lid=layer.id(): self.set_enabled(lid, state == Qt.Checked))
-            self.table.setCellWidget(row, 1, self._center_checkbox(enabled))
-            minimum = self._spin(layer.minimumScale())
-            maximum = self._spin(layer.maximumScale())
-            minimum.editingFinished.connect(lambda lid=layer.id(), w=minimum: self.set_bound(lid, 'min', w.value()))
-            maximum.editingFinished.connect(lambda lid=layer.id(), w=maximum: self.set_bound(lid, 'max', w.value()))
-            self.table.setCellWidget(row, 2, minimum)
-            self.table.setCellWidget(row, 3, maximum)
-            label_supported = isinstance(layer, QgsVectorLayer) and isinstance(layer.labeling(), QgsVectorLayerSimpleLabeling)
-            label_toggle = QCheckBox()
-            label_toggle.setEnabled(label_supported)
-            label_min = self._spin(0)
-            label_max = self._spin(0)
-            label_min.setEnabled(label_supported)
-            label_max.setEnabled(label_supported)
-            if label_supported:
-                settings = layer.labeling().settings()
-                label_toggle.setChecked(bool(layer.labelsEnabled() and settings.scaleVisibility))
-                label_min.setValue(settings.minimumScale)
-                label_max.setValue(settings.maximumScale)
-                label_toggle.stateChanged.connect(lambda state, lid=layer.id(): self.set_label_enabled(lid, state == Qt.Checked))
-                label_min.editingFinished.connect(lambda lid=layer.id(): self.set_label_bounds(lid))
-                label_max.editingFinished.connect(lambda lid=layer.id(): self.set_label_bounds(lid))
-            else:
-                label_toggle.setToolTip(self.tr('unsupported'))
-            self.table.setCellWidget(row, 4, self._center_checkbox(label_toggle))
-            self.table.setCellWidget(row, 5, label_min)
-            self.table.setCellWidget(row, 6, label_max)
-            if layer.id() in selected_ids:
-                self.table.selectRow(row)
-        self._refreshing = False
+        try:
+            self._sync_layer_signals()
+            selected_ids = set()
+            for idx in self.table.selectionModel().selectedRows():
+                item = self.table.item(idx.row(), 0)
+                if item:
+                    selected_ids.add(item.data(Qt.ItemDataRole.UserRole))
+            self.table.setRowCount(0)
+            for layer, node in self._layers_in_tree():
+                try:
+                    self._add_layer_row(layer, node)
+                except (RuntimeError, AttributeError, ValueError) as exc:
+                    # A malformed or deleted layer must not freeze the entire dock.
+                    QgsApplication.messageLog().logMessage(str(exc), 'Scale Visibility Manager', level=1)
+            for row in range(self.table.rowCount()):
+                item = self.table.item(row, 0)
+                if item and item.data(Qt.ItemDataRole.UserRole) in selected_ids:
+                    self.table.selectRow(row)
+        finally:
+            self._refreshing = False
+
+    def _add_layer_row(self, layer, node):
+        row = self.table.rowCount()
+        self.table.insertRow(row)
+        groups = []
+        parent = node.parent()
+        while parent is not None and parent != QgsProject.instance().layerTreeRoot():
+            groups.insert(0, parent.name())
+            parent = parent.parent()
+        path = ' / '.join(groups + [layer.name()])
+        item = QTableWidgetItem(path)
+        item.setData(Qt.ItemDataRole.UserRole, layer.id())
+        item.setToolTip('{}\n{}'.format(path, layer.id()))
+        item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
+        self.table.setItem(row, 0, item)
+        enabled = QCheckBox()
+        enabled.setChecked(layer.hasScaleBasedVisibility())
+        enabled.stateChanged.connect(lambda state, lid=layer.id(): self.set_enabled(lid, state == int(Qt.CheckState.Checked)))
+        self.table.setCellWidget(row, 1, self._center_checkbox(enabled))
+        minimum = self._spin(layer.minimumScale())
+        maximum = self._spin(layer.maximumScale())
+        minimum.editingFinished.connect(lambda lid=layer.id(), w=minimum: self._commit_spin(w, lambda v: self.set_bound(lid, 'min', v)))
+        maximum.editingFinished.connect(lambda lid=layer.id(), w=maximum: self._commit_spin(w, lambda v: self.set_bound(lid, 'max', v)))
+        self.table.setCellWidget(row, 2, minimum)
+        self.table.setCellWidget(row, 3, maximum)
+        label_supported = isinstance(layer, QgsVectorLayer) and isinstance(layer.labeling(), QgsVectorLayerSimpleLabeling)
+        label_toggle = QCheckBox()
+        label_toggle.setEnabled(label_supported)
+        label_min = self._spin(0)
+        label_max = self._spin(0)
+        label_min.setEnabled(label_supported)
+        label_max.setEnabled(label_supported)
+        if label_supported:
+            settings = layer.labeling().settings()
+            label_toggle.setChecked(bool(layer.labelsEnabled() and settings.scaleVisibility))
+            label_min.setValue(settings.minimumScale)
+            label_max.setValue(settings.maximumScale)
+            label_toggle.stateChanged.connect(lambda state, lid=layer.id(): self.set_label_enabled(lid, state == int(Qt.CheckState.Checked)))
+            label_min.editingFinished.connect(lambda lid=layer.id(), w=label_min: self._commit_spin(w, lambda v: self.set_label_bounds(lid, 'min', v)))
+            label_max.editingFinished.connect(lambda lid=layer.id(), w=label_max: self._commit_spin(w, lambda v: self.set_label_bounds(lid, 'max', v)))
+        else:
+            label_toggle.setToolTip(self.tr('unsupported'))
+            label_min.setToolTip(self.tr('unsupported'))
+            label_max.setToolTip(self.tr('unsupported'))
+        self.table.setCellWidget(row, 4, self._center_checkbox(label_toggle))
+        self.table.setCellWidget(row, 5, label_min)
+        self.table.setCellWidget(row, 6, label_max)
+
+    def _mark_invalid(self, widget):
+        widget.setProperty('invalid', True)
+        widget.setStyleSheet('QDoubleSpinBox { border: 2px solid #c62828; }')
+        widget.setToolTip(self.tr('invalid_inline'))
+
+    @staticmethod
+    def _clear_invalid(widget):
+        widget.setProperty('invalid', False)
+        widget.setStyleSheet('')
+        widget.setToolTip('')
+
+    def _changed(self):
+        QgsProject.instance().setDirty(True)
+        self.iface.mapCanvas().refresh()
 
     @staticmethod
     def _center_checkbox(checkbox):
@@ -263,35 +356,34 @@ class ScaleVisibilityManager:
         if self._refreshing:
             return
         layer = self._layer(lid)
-        if layer:
+        if layer and layer.hasScaleBasedVisibility() != enabled:
             layer.setScaleBasedVisibility(enabled)
             layer.triggerRepaint()
-            QgsProject.instance().setDirty(True)
-            self.iface.mapCanvas().refresh()
+            self._changed()
 
     def set_bound(self, lid, which, value):
         if self._refreshing:
             return
         layer = self._layer(lid)
-        if not layer:
-            return
-        # QGIS: minimumScale = herausgezoomte Grenze (groesserer Nenner),
-        # maximumScale = hineingezoomte Grenze (kleinerer Nenner).
         row = self._row_for(lid)
-        if row < 0:
+        if not layer or row < 0:
             return
-        far = self.table.cellWidget(row, 2).value()
-        near = self.table.cellWidget(row, 3).value()
+        current = layer.minimumScale() if which == 'min' else layer.maximumScale()
+        if abs(current - value) < 0.0000005:
+            return
+        other = layer.maximumScale() if which == 'min' else layer.minimumScale()
+        far, near = (value, other) if which == 'min' else (other, value)
+        widget = self.table.cellWidget(row, 2 if which == 'min' else 3)
         if far != 0 and near > far:
-            QMessageBox.warning(self.dock, self.tr('invalid'),
-                                self.tr('invalid_message'))
-            self.refresh()
+            self._mark_invalid(widget)
             return
-        layer.setMinimumScale(far)
-        layer.setMaximumScale(near)
+        self._clear_invalid(widget)
+        if which == 'min':
+            layer.setMinimumScale(value)
+        else:
+            layer.setMaximumScale(value)
         layer.triggerRepaint()
-        QgsProject.instance().setDirty(True)
-        self.iface.mapCanvas().refresh()
+        self._changed()
 
     def _label_settings(self, lid):
         layer = self._layer(lid)
@@ -311,33 +403,39 @@ class ScaleVisibilityManager:
         layer, settings = self._label_settings(lid)
         if layer is None:
             return
-        # Activating scale control also activates labeling on this layer.
-        if enabled:
+        if settings.scaleVisibility == enabled and (not enabled or layer.labelsEnabled()):
+            return
+        if enabled and not layer.labelsEnabled():
             layer.setLabelsEnabled(True)
         settings.scaleVisibility = enabled
         self._save_label_settings(layer, settings)
 
-    def set_label_bounds(self, lid):
+    def set_label_bounds(self, lid, which, value):
         if self._refreshing:
             return
         layer, settings = self._label_settings(lid)
         row = self._row_for(lid)
         if layer is None or row < 0:
             return
-        far = self.table.cellWidget(row, 5).value()
-        near = self.table.cellWidget(row, 6).value()
-        if far != 0 and near > far:
-            QMessageBox.warning(self.dock, self.tr('invalid_label'),
-                                self.tr('invalid_label_message'))
-            self.refresh()
+        current = settings.minimumScale if which == 'min' else settings.maximumScale
+        if abs(current - value) < 0.0000005:
             return
-        settings.minimumScale = far
-        settings.maximumScale = near
+        other = settings.maximumScale if which == 'min' else settings.minimumScale
+        far, near = (value, other) if which == 'min' else (other, value)
+        widget = self.table.cellWidget(row, 5 if which == 'min' else 6)
+        if far != 0 and near > far:
+            self._mark_invalid(widget)
+            return
+        self._clear_invalid(widget)
+        if which == 'min':
+            settings.minimumScale = value
+        else:
+            settings.maximumScale = value
         self._save_label_settings(layer, settings)
 
     def _row_for(self, lid):
         for row in range(self.table.rowCount()):
-            if self.table.item(row, 0).data(Qt.UserRole) == lid:
+            if self.table.item(row, 0).data(Qt.ItemDataRole.UserRole) == lid:
                 return row
         return -1
 
@@ -351,13 +449,12 @@ class ScaleVisibilityManager:
             QMessageBox.warning(self.dock, self.tr('invalid'), self.tr('invalid_batch'))
             return
         for row in rows:
-            lid = self.table.item(row, 0).data(Qt.UserRole)
+            lid = self.table.item(row, 0).data(Qt.ItemDataRole.UserRole)
             layer = self._layer(lid)
             if layer:
                 layer.setMaximumScale(near)
                 layer.setMinimumScale(far)
                 layer.setScaleBasedVisibility(True)
                 layer.triggerRepaint()
-        QgsProject.instance().setDirty(True)
-        self.iface.mapCanvas().refresh()
+        self._changed()
         self.refresh()
