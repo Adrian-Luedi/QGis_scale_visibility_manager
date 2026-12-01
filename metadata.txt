@@ -1,11 +1,15 @@
 [general]
 name=Scale Visibility Manager
 description=Edit scale-dependent visibility for layers and labels in one dockable table.
-version=1.3.4
+version=1.3.6
 qgisMinimumVersion=3.22
+supportsQt6=True
 author=Adrian Lüdi / OpenAI
 email=
 about=Manage scale-dependent visibility ranges for all map layers in a single panel.
+homepage=https://github.com/Adrian-Luedi/QGis_scale_visibility_manager#readme
+repository=https://github.com/Adrian-Luedi/QGis_scale_visibility_manager
+tracker=https://github.com/Adrian-Luedi/QGis_scale_visibility_manager/issues
 category=Vector
 experimental=False
 deprecated=False
