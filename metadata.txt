@@ -1,7 +1,7 @@
 [general]
 name=Scale Visibility Manager
 description=Edit scale-dependent visibility for layers and labels in one dockable table.
-version=1.1.0
+version=1.2.0
 qgisMinimumVersion=3.22
 author=OpenAI
 email=
@@ -9,3 +9,8 @@ about=Manage scale-dependent visibility ranges for all map layers in a single pa
 category=Vector
 experimental=False
 deprecated=False
+
+# German metadata shown by QGIS when the interface language is German
+name[de]=Massstabs-Sichtbarkeit verwalten
+description[de]=Massstabsabhängige Sichtbarkeit für Layer und Beschriftungen in einer Tabelle bearbeiten.
+about[de]=Massstabsbereiche für alle Kartenlayer und Beschriftungen in einem Bedienfeld verwalten.
