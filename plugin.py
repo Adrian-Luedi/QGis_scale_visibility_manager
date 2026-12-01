@@ -68,7 +68,7 @@ class ScaleVisibilityManager:
         layout = QVBoxLayout(root)
         layout.addWidget(QLabel('Massstabsnenner (z. B. 5000 = 1:5 000). Änderungen gelten sofort.'))
         self.table = QTableWidget(0, 7)
-        self.table.setHorizontalHeaderLabels(['Layer', 'Aktiv', 'Min (herausgezoomt)', 'Max (hineingezoomt)', 'Labels aktiv', 'Labels Min', 'Labels Max'])
+        self.table.setHorizontalHeaderLabels(['Layer', 'SDV aktiv', 'Min (herausgezoomt)', 'Max (hineingezoomt)', 'SDV Label aktiv', 'Labels Min', 'Labels Max'])
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
         for col in (1, 2, 3, 4, 5, 6):
             self.table.horizontalHeader().setSectionResizeMode(col, QHeaderView.ResizeToContents)
