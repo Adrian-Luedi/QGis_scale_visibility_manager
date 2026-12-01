@@ -209,7 +209,7 @@ class ScaleVisibilityManager:
             enabled = QCheckBox()
             enabled.setChecked(layer.hasScaleBasedVisibility())
             enabled.stateChanged.connect(lambda state, lid=layer.id(): self.set_enabled(lid, state == Qt.Checked))
-            self.table.setCellWidget(row, 1, enabled)
+            self.table.setCellWidget(row, 1, self._center_checkbox(enabled))
             minimum = self._spin(layer.minimumScale())
             maximum = self._spin(layer.maximumScale())
             minimum.editingFinished.connect(lambda lid=layer.id(), w=minimum: self.set_bound(lid, 'min', w.value()))
@@ -233,12 +233,24 @@ class ScaleVisibilityManager:
                 label_max.editingFinished.connect(lambda lid=layer.id(): self.set_label_bounds(lid))
             else:
                 label_toggle.setToolTip(self.tr('unsupported'))
-            self.table.setCellWidget(row, 4, label_toggle)
+            self.table.setCellWidget(row, 4, self._center_checkbox(label_toggle))
             self.table.setCellWidget(row, 5, label_min)
             self.table.setCellWidget(row, 6, label_max)
             if layer.id() in selected_ids:
                 self.table.selectRow(row)
         self._refreshing = False
+
+    @staticmethod
+    def _center_checkbox(checkbox):
+        """Center a checkbox in its table cell without changing its signal handling."""
+        container = QWidget()
+        layout = QHBoxLayout(container)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        layout.addStretch(1)
+        layout.addWidget(checkbox)
+        layout.addStretch(1)
+        return container
 
     def _layer(self, lid):
         return QgsProject.instance().mapLayer(lid)
