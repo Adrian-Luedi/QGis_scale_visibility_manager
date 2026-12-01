@@ -70,6 +70,12 @@ Enter **scale denominators**: `5000` means `1:5,000`. **Min** is the zoomed-out 
 - Restart the plugin or QGIS after changing the QGIS interface language.
 - Python syntax and ZIP structure have been checked; runtime testing in QGIS has not been performed.
 
+## KI-gestützte Entwicklung / AI-Assisted Development
+
+**Deutsch:** Dieses Plugin wurde mit Unterstützung von OpenAI ChatGPT entwickelt. Die Anforderungen, Funktionen und Gestaltungsentscheidungen wurden durch einen menschlichen Mitwirkenden vorgegeben und begleitet. Der Quellcode wird unter der GNU General Public License Version 2 oder neuer (GPL-2.0-or-later) bereitgestellt. Der Einsatz von KI ändert weder die Lizenzbedingungen noch die Verpflichtungen hinsichtlich fremder Codebestandteile. Die erforderlichen Rechte und die Autorenangaben sind vor einer öffentlichen Veröffentlichung zu prüfen.
+
+**English:** This plugin was developed with the assistance of OpenAI ChatGPT. Its requirements, functionality, and design decisions were defined and guided by a human contributor. The source code is distributed under the GNU General Public License version 2 or later (GPL-2.0-or-later). AI assistance does not alter the licensing terms or obligations associated with third-party components. Rights to distribute the code and author attribution should be verified before public release.
+
 ## License / Lizenz
 
 This project is distributed under the **GNU General Public License, version 2 or (at your option) any later version (GPL-2.0-or-later)**. See [LICENSE](LICENSE) for the full license text. You may use, study, modify, and redistribute the code subject to the GPL's terms, including providing corresponding source code when distributing binaries.
