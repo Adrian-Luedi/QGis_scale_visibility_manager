@@ -1,7 +1,7 @@
 [general]
 name=Scale Visibility Manager
 description=Edit scale-dependent visibility for layers and labels in one dockable table.
-version=1.3.8
+version=1.3.9
 qgisMinimumVersion=3.22
 supportsQt6=True
 author=Adrian Lüdi with Codex
@@ -18,3 +18,23 @@ deprecated=False
 name[de]=Massstabs-Sichtbarkeit verwalten
 description[de]=Massstabsabhängige Sichtbarkeit für Layer und Beschriftungen in einer Tabelle bearbeiten.
 about[de]=Massstabsbereiche für alle Kartenlayer und Beschriftungen in einem Bedienfeld verwalten.
+
+# French metadata
+name[fr]=Gestionnaire de visibilité selon l’échelle
+description[fr]=Modifier dans un tableau la visibilité des couches et des étiquettes selon l’échelle.
+about[fr]=Gérer dans un panneau unique les plages de visibilité selon l’échelle de toutes les couches et étiquettes.
+
+# Italian metadata
+name[it]=Gestore della visibilità in base alla scala
+description[it]=Modifica in un'unica tabella la visibilità di layer ed etichette in base alla scala.
+about[it]=Gestisce in un unico pannello gli intervalli di visibilità in base alla scala per tutti i layer e le etichette.
+
+# Brazilian Portuguese metadata
+name[pt_BR]=Gerenciador de visibilidade por escala
+description[pt_BR]=Edite em uma única tabela a visibilidade de camadas e rótulos por escala.
+about[pt_BR]=Gerencie em um único painel os intervalos de visibilidade por escala de todas as camadas e rótulos.
+
+# Spanish metadata
+name[es]=Gestor de visibilidad según la escala
+description[es]=Edita en una sola tabla la visibilidad de capas y etiquetas según la escala.
+about[es]=Gestiona en un único panel los rangos de visibilidad según la escala de todas las capas y etiquetas.

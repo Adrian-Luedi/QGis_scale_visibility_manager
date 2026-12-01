@@ -15,6 +15,7 @@ from qgis.core import QgsProject, QgsVectorLayer, QgsVectorLayerSimpleLabeling, 
 TRANSLATIONS = {
     'de': {
         'title': 'Massstabs-Sichtbarkeit verwalten',
+        'menu': '&Massstabs-Sichtbarkeit verwalten',
         'help': 'Massstabsnenner (z. B. 5000 = 1:5 000). Änderungen gelten sofort.',
         'layer': 'Layer', 'sdv': 'SDV aktiv',
         'min': 'Min (herausgezoomt)', 'max': 'Max (hineingezoomt)',
@@ -33,6 +34,7 @@ TRANSLATIONS = {
     },
     'en': {
         'title': 'Scale Visibility Manager',
+        'menu': '&Scale Visibility Manager',
         'help': 'Scale denominators (e.g. 5000 = 1:5,000). Changes take effect immediately.',
         'layer': 'Layer', 'sdv': 'SDV enabled',
         'min': 'Min (zoomed out)', 'max': 'Max (zoomed in)',
@@ -49,6 +51,82 @@ TRANSLATIONS = {
         'no_selection': 'Nothing selected', 'select_rows': 'Please select layer rows first.',
         'invalid_batch': 'Min (zoomed out) must be greater than or equal to Max (zoomed in).',
     },
+    'fr': {
+        'title': 'Gestion de la visibilité selon l’échelle',
+        'menu': '&Visibilité selon l’échelle',
+        'help': 'Dénominateurs d’échelle (p. ex. 5000 = 1:5 000). Les modifications sont immédiates.',
+        'layer': 'Couche', 'sdv': 'Visibilité selon l’échelle activée',
+        'min': 'Min (vue éloignée)', 'max': 'Max (vue rapprochée)',
+        'label_sdv': 'Visibilité des étiquettes activée', 'label_min': 'Min des étiquettes', 'label_max': 'Max des étiquettes',
+        'selected_min': 'Sélection : min 1:', 'selected_max': 'Max 1 :',
+        'apply': 'Appliquer à la sélection', 'refresh': 'Actualiser la liste',
+        'unsupported': 'Seules les étiquettes vectorielles simples sont prises en charge.',
+        'unsupported_help': 'Remarque : les étiquettes basées sur des règles ne sont pas modifiables ici (champs grisés).',
+        'invalid_inline': 'Plage d’échelle incorrecte : le min doit être supérieur ou égal au max.',
+        'invalid': 'Plage incorrecte',
+        'invalid_message': 'Le dénominateur du max (vue rapprochée) ne doit pas dépasser celui du min (vue éloignée).',
+        'invalid_label': 'Plage d’étiquettes incorrecte',
+        'invalid_label_message': 'Le min des étiquettes (vue éloignée) doit être supérieur ou égal au max (vue rapprochée).',
+        'no_selection': 'Aucune sélection', 'select_rows': 'Sélectionnez d’abord les lignes des couches.',
+        'invalid_batch': 'Le min (vue éloignée) doit être supérieur ou égal au max (vue rapprochée).',
+    },
+    'it': {
+        'title': 'Gestore della visibilità in base alla scala',
+        'menu': '&Visibilità in base alla scala',
+        'help': 'Denominatori di scala (es. 5000 = 1:5.000). Le modifiche sono immediate.',
+        'layer': 'Layer', 'sdv': 'Visibilità in base alla scala attiva',
+        'min': 'Min (più lontano)', 'max': 'Max (più vicino)',
+        'label_sdv': 'Visibilità etichette attiva', 'label_min': 'Min etichette', 'label_max': 'Max etichette',
+        'selected_min': 'Selezione: Min 1:', 'selected_max': 'Max 1:',
+        'apply': 'Applica alla selezione', 'refresh': 'Aggiorna elenco',
+        'unsupported': 'Sono supportate solo le etichette vettoriali semplici.',
+        'unsupported_help': 'Nota: le etichette basate su regole non sono modificabili qui (campi disattivati).',
+        'invalid_inline': 'Intervallo di scala non valido: Min deve essere maggiore o uguale a Max.',
+        'invalid': 'Intervallo non valido',
+        'invalid_message': 'Il denominatore di Max (più vicino) non deve superare quello di Min (più lontano).',
+        'invalid_label': 'Intervallo etichette non valido',
+        'invalid_label_message': 'Min etichette (più lontano) deve essere maggiore o uguale a Max (più vicino).',
+        'no_selection': 'Nessuna selezione', 'select_rows': 'Seleziona prima le righe dei layer.',
+        'invalid_batch': 'Min (più lontano) deve essere maggiore o uguale a Max (più vicino).',
+    },
+    'pt_BR': {
+        'title': 'Gerenciador de visibilidade por escala',
+        'menu': '&Visibilidade por escala',
+        'help': 'Denominadores de escala (ex.: 5000 = 1:5.000). As alterações são aplicadas imediatamente.',
+        'layer': 'Camada', 'sdv': 'Visibilidade por escala ativada',
+        'min': 'Mín. (mais afastado)', 'max': 'Máx. (mais aproximado)',
+        'label_sdv': 'Visibilidade de rótulos ativada', 'label_min': 'Mín. dos rótulos', 'label_max': 'Máx. dos rótulos',
+        'selected_min': 'Seleção: mín. 1:', 'selected_max': 'Máx. 1:',
+        'apply': 'Aplicar à seleção', 'refresh': 'Atualizar lista',
+        'unsupported': 'Há suporte apenas para rotulagem vetorial simples.',
+        'unsupported_help': 'Nota: rótulos baseados em regras não podem ser editados aqui (campos desativados).',
+        'invalid_inline': 'Intervalo de escala inválido: o mín. deve ser maior ou igual ao máx.',
+        'invalid': 'Intervalo inválido',
+        'invalid_message': 'O denominador do máx. (mais aproximado) não pode ser maior que o do mín. (mais afastado).',
+        'invalid_label': 'Intervalo de rótulos inválido',
+        'invalid_label_message': 'O mín. dos rótulos (mais afastado) deve ser maior ou igual ao máx. (mais aproximado).',
+        'no_selection': 'Nenhuma seleção', 'select_rows': 'Selecione primeiro as linhas das camadas.',
+        'invalid_batch': 'O mín. (mais afastado) deve ser maior ou igual ao máx. (mais aproximado).',
+    },
+    'es': {
+        'title': 'Gestor de visibilidad según la escala',
+        'menu': '&Visibilidad según la escala',
+        'help': 'Denominadores de escala (p. ej., 5000 = 1:5.000). Los cambios se aplican de inmediato.',
+        'layer': 'Capa', 'sdv': 'Visibilidad según escala activada',
+        'min': 'Mín. (alejado)', 'max': 'Máx. (acercado)',
+        'label_sdv': 'Visibilidad de etiquetas activada', 'label_min': 'Mín. etiquetas', 'label_max': 'Máx. etiquetas',
+        'selected_min': 'Selección: mín. 1:', 'selected_max': 'Máx. 1:',
+        'apply': 'Aplicar a la selección', 'refresh': 'Actualizar lista',
+        'unsupported': 'Solo se admite el etiquetado vectorial sencillo.',
+        'unsupported_help': 'Nota: las etiquetas basadas en reglas no se pueden editar aquí (campos desactivados).',
+        'invalid_inline': 'Rango de escala no válido: el mín. debe ser mayor o igual que el máx.',
+        'invalid': 'Rango no válido',
+        'invalid_message': 'El denominador del máx. (acercado) no puede superar el del mín. (alejado).',
+        'invalid_label': 'Rango de etiquetas no válido',
+        'invalid_label_message': 'El mín. de etiquetas (alejado) debe ser mayor o igual que el máx. (acercado).',
+        'no_selection': 'Ninguna selección', 'select_rows': 'Selecciona primero las filas de las capas.',
+        'invalid_batch': 'El mín. (alejado) debe ser mayor o igual que el máx. (acercado).',
+    },
 }
 
 
@@ -60,7 +138,11 @@ def qgis_language():
         locale = settings.value('locale/userLocale', '', type=str)
     else:
         locale = QgsApplication.locale() or QLocale.system().name()
-    return 'de' if str(locale).lower().replace('-', '_').split('_')[0] == 'de' else 'en'
+    normalized = str(locale).lower().replace('-', '_')
+    language = normalized.split('_')[0]
+    if language == 'pt' and normalized.startswith('pt_br'):
+        return 'pt_BR'
+    return language if language in TRANSLATIONS else 'en'
 
 
 class ScaleVisibilityManager:
@@ -87,7 +169,7 @@ class ScaleVisibilityManager:
         icon = self.iface.mainWindow().style().standardIcon(QStyle.StandardPixmap.SP_FileDialogDetailedView)
         self.action = QAction(icon, self.tr('title'), self.iface.mainWindow())
         self.action.triggered.connect(self.show_dock)
-        self.iface.addPluginToMenu('&Scale Visibility Manager', self.action)
+        self.iface.addPluginToMenu(self.tr('menu'), self.action)
         self.iface.addToolBarIcon(self.action)
         project = QgsProject.instance()
         for signal in (project.layersAdded, project.layersRemoved, project.layerTreeRoot().visibilityChanged):
@@ -116,7 +198,7 @@ class ScaleVisibilityManager:
             self.dock.deleteLater()
             self.dock = None
         if self.action:
-            self.iface.removePluginMenu('&Scale Visibility Manager', self.action)
+            self.iface.removePluginMenu(self.tr('menu'), self.action)
             self.iface.removeToolBarIcon(self.action)
             self.action.deleteLater()
 
@@ -196,6 +278,8 @@ class ScaleVisibilityManager:
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.table.setAlternatingRowColors(True)
         layout.addWidget(self.table)
+        self.short_layer_name = QCheckBox('Short Layer Name')
+        self.short_layer_name.toggled.connect(self.refresh)
         controls = QHBoxLayout()
         controls.addWidget(QLabel(self.tr('selected_min')))
         self.batch_min = self._spin(100000)
@@ -209,7 +293,11 @@ class ScaleVisibilityManager:
         layout.addLayout(controls)
         refresh_btn = QPushButton(self.tr('refresh'))
         refresh_btn.clicked.connect(self.refresh)
-        layout.addWidget(refresh_btn)
+        refresh_row = QHBoxLayout()
+        refresh_row.addWidget(self.short_layer_name)
+        refresh_row.addStretch(1)
+        refresh_row.addWidget(refresh_btn, 1)
+        layout.addLayout(refresh_row)
         self.dock.setWidget(root)
         self.iface.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.dock)
 
@@ -283,10 +371,14 @@ class ScaleVisibilityManager:
         while parent is not None and parent != QgsProject.instance().layerTreeRoot():
             groups.insert(0, parent.name())
             parent = parent.parent()
-        path = ' / '.join(groups + [layer.name()])
-        item = QTableWidgetItem(path)
+        full_path = ' / '.join(groups + [layer.name()])
+        if self.short_layer_name.isChecked():
+            display_path = ' / '.join([group[:5] for group in groups] + [layer.name()[:10]])
+        else:
+            display_path = full_path
+        item = QTableWidgetItem(display_path)
         item.setData(Qt.ItemDataRole.UserRole, layer.id())
-        item.setToolTip('{}\n{}'.format(path, layer.id()))
+        item.setToolTip('{}\n{}'.format(full_path, layer.id()))
         item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
         self.table.setItem(row, 0, item)
         enabled = QCheckBox()
