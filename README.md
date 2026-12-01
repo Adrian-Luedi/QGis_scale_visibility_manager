@@ -3,7 +3,7 @@
 QGIS plugin for editing scale-dependent visibility (SDV) for map layers and labels in one dockable table.  
 QGIS-Plugin zur Bearbeitung der massstabsabhängigen Sichtbarkeit (SDV) von Layern und Beschriftungen in einer andockbaren Tabelle.
 
-**Version:** 1.3.0  
+**Version:** 1.3.1  
 **Requires / Voraussetzung:** QGIS 3.22 or newer / oder neuer  
 **Languages / Sprachen:** German and English; selected from the QGIS interface language (other languages fall back to English).
 
@@ -17,12 +17,6 @@ QGIS-Plugin zur Bearbeitung der massstabsabhängigen Sichtbarkeit (SDV) von Laye
 - **SDV Label aktiv**: Massstabsabhängige Sichtbarkeit der Beschriftungen aktivieren/deaktivieren.
 - **Labels Min / Labels Max**: Grenzen für einfache Vektor-Beschriftungen bearbeiten.
 - Mehrere Layer auswählen und deren Geometrie-Massstabsgrenzen gemeinsam setzen.
-- Spaltenbreiten per Maus anpassen; sie werden in den QGIS-Einstellungen gespeichert.
-- Checkboxen in den SDV-Spalten zentriert.
-- Layerpfade mit Gruppen zur Unterscheidung gleichnamiger Layer.
-- Präzise Massstabseingaben (6 Dezimalstellen); unveränderte Werte werden nicht geschrieben.
-- Ungültige Eingaben werden rot markiert, ohne modalen Dialog.
-- Aktualisierung bei Layer-Umbenennung und Änderungen der Massstabsgrenzen.
 - Änderungen werden unmittelbar auf die Layer angewendet. Das QGIS-Projekt anschliessend speichern, damit sie dauerhaft im Projekt erhalten bleiben.
 
 ### Installation
@@ -41,7 +35,6 @@ Die Werte sind **Nenner**: `5000` bedeutet `1:5'000`. **Min** bezeichnet die her
 - Die Label-Massstabssteuerung unterstützt **einfache Vektor-Beschriftung** (`QgsVectorLayerSimpleLabeling`). Regelbasierte Beschriftungen werden nicht über die Label-Spalten geändert.
 - Rasterlayer haben keine bearbeitbaren Label-Einstellungen.
 - Änderungen der QGIS-Oberflächensprache werden nach einem Neustart des Plugins bzw. QGIS übernommen.
-- Das Plugin wurde auf Python-Syntax und ZIP-Struktur geprüft, jedoch nicht innerhalb einer laufenden QGIS-Installation getestet.
 
 ## English
 
