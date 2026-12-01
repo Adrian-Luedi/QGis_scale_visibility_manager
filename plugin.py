@@ -95,6 +95,7 @@ class ScaleVisibilityManager:
                 pass
         self._connections.clear()
         if self.dock:
+            self._save_column_widths()
             self.iface.removeDockWidget(self.dock)
             self.dock.deleteLater()
             self.dock = None
@@ -112,6 +113,7 @@ class ScaleVisibilityManager:
             self._language = language
             self.action.setText(self.tr('title'))
             if self.dock is not None:
+                self._save_column_widths()
                 self.iface.removeDockWidget(self.dock)
                 self.dock.deleteLater()
                 self.dock = None
@@ -129,9 +131,16 @@ class ScaleVisibilityManager:
         layout.addWidget(QLabel(self.tr('help')))
         self.table = QTableWidget(0, 7)
         self.table.setHorizontalHeaderLabels([self.tr(k) for k in ('layer', 'sdv', 'min', 'max', 'label_sdv', 'label_min', 'label_max')])
-        self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
-        for col in (1, 2, 3, 4, 5, 6):
-            self.table.horizontalHeader().setSectionResizeMode(col, QHeaderView.ResizeToContents)
+        # All columns are resizable by dragging the header separators.
+        header = self.table.horizontalHeader()
+        header.setSectionResizeMode(QHeaderView.Interactive)
+        header.setStretchLastSection(False)
+        defaults = (230, 105, 115, 115, 155, 115, 115)
+        settings = QSettings()
+        for col, default in enumerate(defaults):
+            saved = settings.value('ScaleVisibilityManager/column_width_{}'.format(col), default, type=int)
+            self.table.setColumnWidth(col, max(45, min(saved, 2000)))
+        header.sectionResized.connect(self._column_resized)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.table.setAlternatingRowColors(True)
@@ -152,6 +161,16 @@ class ScaleVisibilityManager:
         layout.addWidget(refresh_btn)
         self.dock.setWidget(root)
         self.iface.addDockWidget(Qt.RightDockWidgetArea, self.dock)
+
+    def _column_resized(self, column, old_size, new_size):
+        QSettings().setValue('ScaleVisibilityManager/column_width_{}'.format(column), new_size)
+
+    def _save_column_widths(self):
+        if self.table is None:
+            return
+        settings = QSettings()
+        for col in range(self.table.columnCount()):
+            settings.setValue('ScaleVisibilityManager/column_width_{}'.format(col), self.table.columnWidth(col))
 
     def _spin(self, value):
         spin = QDoubleSpinBox()

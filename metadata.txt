@@ -1,7 +1,7 @@
 [general]
 name=Scale Visibility Manager
 description=Edit scale-dependent visibility for layers and labels in one dockable table.
-version=1.2.0
+version=1.2.1
 qgisMinimumVersion=3.22
 author=OpenAI
 email=
