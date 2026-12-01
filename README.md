@@ -3,7 +3,7 @@
 QGIS plugin for editing scale-dependent visibility (SDV) for map layers and labels in one dockable table.  
 QGIS-Plugin zur Bearbeitung der massstabsabhängigen Sichtbarkeit (SDV) von Layern und Beschriftungen in einer andockbaren Tabelle.
 
-**Version:** 1.3.4  
+**Version:** 1.3.7  
 **Requires / Voraussetzung:** QGIS 3.22 or newer / oder neuer  
 **Languages / Sprachen:** German and English; selected from the QGIS interface language (other languages fall back to English).
 
