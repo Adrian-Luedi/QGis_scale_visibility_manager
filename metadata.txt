@@ -1,0 +1,11 @@
+[general]
+name=Scale Visibility Manager
+description=Edit scale-dependent visibility for all project layers in one dockable table.
+version=1.0.0
+qgisMinimumVersion=3.22
+author=OpenAI
+email=
+about=Manage scale-dependent visibility ranges for all map layers in a single panel.
+category=Vector
+experimental=False
+deprecated=False
