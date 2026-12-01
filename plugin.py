@@ -4,7 +4,7 @@ from qgis.PyQt.QtWidgets import (
     QTableWidget, QTableWidgetItem, QHeaderView, QAbstractItemView,
     QPushButton, QDoubleSpinBox, QCheckBox, QMessageBox
 )
-from qgis.core import QgsProject, QgsMapLayer
+from qgis.core import QgsProject, QgsMapLayer, QgsVectorLayer, QgsVectorLayerSimpleLabeling
 
 
 class ScaleVisibilityManager:
@@ -67,10 +67,10 @@ class ScaleVisibilityManager:
         root = QWidget()
         layout = QVBoxLayout(root)
         layout.addWidget(QLabel('Massstabsnenner (z. B. 5000 = 1:5 000). Änderungen gelten sofort.'))
-        self.table = QTableWidget(0, 4)
-        self.table.setHorizontalHeaderLabels(['Layer', 'Aktiv', 'Min (herausgezoomt)', 'Max (hineingezoomt)'])
+        self.table = QTableWidget(0, 7)
+        self.table.setHorizontalHeaderLabels(['Layer', 'Aktiv', 'Min (herausgezoomt)', 'Max (hineingezoomt)', 'Labels aktiv', 'Labels Min', 'Labels Max'])
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
-        for col in (1, 2, 3):
+        for col in (1, 2, 3, 4, 5, 6):
             self.table.horizontalHeader().setSectionResizeMode(col, QHeaderView.ResizeToContents)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.ExtendedSelection)
@@ -137,6 +137,26 @@ class ScaleVisibilityManager:
             maximum.editingFinished.connect(lambda lid=layer.id(), w=maximum: self.set_bound(lid, 'max', w.value()))
             self.table.setCellWidget(row, 2, minimum)
             self.table.setCellWidget(row, 3, maximum)
+            label_supported = isinstance(layer, QgsVectorLayer) and isinstance(layer.labeling(), QgsVectorLayerSimpleLabeling)
+            label_toggle = QCheckBox()
+            label_toggle.setEnabled(label_supported)
+            label_min = self._spin(0)
+            label_max = self._spin(0)
+            label_min.setEnabled(label_supported)
+            label_max.setEnabled(label_supported)
+            if label_supported:
+                settings = layer.labeling().settings()
+                label_toggle.setChecked(bool(layer.labelsEnabled() and settings.scaleVisibility))
+                label_min.setValue(settings.minimumScale)
+                label_max.setValue(settings.maximumScale)
+                label_toggle.stateChanged.connect(lambda state, lid=layer.id(): self.set_label_enabled(lid, state == Qt.Checked))
+                label_min.editingFinished.connect(lambda lid=layer.id(): self.set_label_bounds(lid))
+                label_max.editingFinished.connect(lambda lid=layer.id(): self.set_label_bounds(lid))
+            else:
+                label_toggle.setToolTip('Nur einfache Vektor-Beschriftungen werden unterstützt.')
+            self.table.setCellWidget(row, 4, label_toggle)
+            self.table.setCellWidget(row, 5, label_min)
+            self.table.setCellWidget(row, 6, label_max)
             if layer.id() in selected_ids:
                 self.table.selectRow(row)
         self._refreshing = False
@@ -177,6 +197,48 @@ class ScaleVisibilityManager:
         layer.triggerRepaint()
         QgsProject.instance().setDirty(True)
         self.iface.mapCanvas().refresh()
+
+    def _label_settings(self, lid):
+        layer = self._layer(lid)
+        if isinstance(layer, QgsVectorLayer) and isinstance(layer.labeling(), QgsVectorLayerSimpleLabeling):
+            return layer, layer.labeling().settings()
+        return None, None
+
+    def _save_label_settings(self, layer, settings):
+        layer.setLabeling(QgsVectorLayerSimpleLabeling(settings))
+        layer.triggerRepaint()
+        QgsProject.instance().setDirty(True)
+        self.iface.mapCanvas().refresh()
+
+    def set_label_enabled(self, lid, enabled):
+        if self._refreshing:
+            return
+        layer, settings = self._label_settings(lid)
+        if layer is None:
+            return
+        # Activating scale control also activates labeling on this layer.
+        if enabled:
+            layer.setLabelsEnabled(True)
+        settings.scaleVisibility = enabled
+        self._save_label_settings(layer, settings)
+
+    def set_label_bounds(self, lid):
+        if self._refreshing:
+            return
+        layer, settings = self._label_settings(lid)
+        row = self._row_for(lid)
+        if layer is None or row < 0:
+            return
+        far = self.table.cellWidget(row, 5).value()
+        near = self.table.cellWidget(row, 6).value()
+        if far != 0 and near > far:
+            QMessageBox.warning(self.dock, 'Ungültiger Label-Bereich',
+                                'Labels Min (herausgezoomt) muss mindestens so gross wie Labels Max (hineingezoomt) sein.')
+            self.refresh()
+            return
+        settings.minimumScale = far
+        settings.maximumScale = near
+        self._save_label_settings(layer, settings)
 
     def _row_for(self, lid):
         for row in range(self.table.rowCount()):
