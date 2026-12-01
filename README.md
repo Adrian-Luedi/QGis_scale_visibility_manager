@@ -1,0 +1,2 @@
+# QGis_scale_visibility_manager
+scale_visibility_manager for QGis
