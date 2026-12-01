@@ -3,7 +3,7 @@
 QGIS plugin for editing scale-dependent visibility (SDV) for map layers and labels in one dockable table.  
 QGIS-Plugin zur Bearbeitung der massstabsabhängigen Sichtbarkeit (SDV) von Layern und Beschriftungen in einer andockbaren Tabelle.
 
-**Version:** 1.3.1  
+**Version:** 1.3.4  
 **Requires / Voraussetzung:** QGIS 3.22 or newer / oder neuer  
 **Languages / Sprachen:** German and English; selected from the QGIS interface language (other languages fall back to English).
 
@@ -40,18 +40,13 @@ Die Werte sind **Nenner**: `5000` bedeutet `1:5'000`. **Min** bezeichnet die her
 
 ### Features
 
-- View project layers, including layers nested in groups, in one dockable table.
-- Toggle **SDV enabled** for layer geometry.
-- Edit layer **Min / Max** scale denominators directly.
-- Toggle **Label SDV enabled** and edit **Labels Min / Labels Max** for simple vector labeling.
-- Select multiple layers to apply common geometry scale limits.
-- Resize columns by dragging their headers; widths persist in QGIS settings.
-- Centered checkboxes for SDV controls.
-- Layer paths include group names to distinguish duplicate layer names.
-- Precise scale input (6 decimal places); unchanged values are not written.
-- Invalid entries are marked in red without a modal dialog.
-- Refreshes on layer renaming and scale-range changes.
-- Changes apply immediately to layers. **Save the QGIS project** to persist them in the project file.
+- View all layers in the open QGIS project in one table, including layers within groups.
+- **SDV enabled**: Enable or disable scale-dependent visibility for layer geometry.
+- **Min / Max**: Edit scale denominators for layer visibility directly.
+- **Label SDV enabled**: Enable or disable scale-dependent visibility for labels.
+- **Labels Min / Labels Max**: Edit scale limits for simple vector labeling.
+- Select multiple layers and set their geometry scale limits together.
+- Changes are applied to layers immediately. **Save the QGIS project** to keep them in the project file.
 
 ### Installation
 
@@ -69,7 +64,6 @@ Enter **scale denominators**: `5000` means `1:5,000`. **Min** is the zoomed-out 
 - Label scale editing is supported for **simple vector labeling** (`QgsVectorLayerSimpleLabeling`) only; rule-based labeling is not modified.
 - Raster layers do not support editable label settings in this plugin.
 - Restart the plugin or QGIS after changing the QGIS interface language.
-- Python syntax and ZIP structure have been checked; runtime testing in QGIS has not been performed.
 
 ## KI-gestützte Entwicklung / AI-Assisted Development
 
