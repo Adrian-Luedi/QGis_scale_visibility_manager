@@ -369,11 +369,12 @@ class ScaleVisibilityManager:
         if not layer or row < 0:
             return
         current = layer.minimumScale() if which == 'min' else layer.maximumScale()
+        widget = self.table.cellWidget(row, 2 if which == 'min' else 3)
         if abs(current - value) < 0.0000005:
+            self._clear_invalid(widget)
             return
         other = layer.maximumScale() if which == 'min' else layer.minimumScale()
         far, near = (value, other) if which == 'min' else (other, value)
-        widget = self.table.cellWidget(row, 2 if which == 'min' else 3)
         if far != 0 and near > far:
             self._mark_invalid(widget)
             return
@@ -418,11 +419,12 @@ class ScaleVisibilityManager:
         if layer is None or row < 0:
             return
         current = settings.minimumScale if which == 'min' else settings.maximumScale
+        widget = self.table.cellWidget(row, 5 if which == 'min' else 6)
         if abs(current - value) < 0.0000005:
+            self._clear_invalid(widget)
             return
         other = settings.maximumScale if which == 'min' else settings.minimumScale
         far, near = (value, other) if which == 'min' else (other, value)
-        widget = self.table.cellWidget(row, 5 if which == 'min' else 6)
         if far != 0 and near > far:
             self._mark_invalid(widget)
             return
