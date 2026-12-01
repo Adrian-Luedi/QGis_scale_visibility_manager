@@ -1,3 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Scale Visibility Manager - QGIS plugin
+# Distributed under the GNU General Public License, version 2 or later.
+
 from qgis.PyQt.QtCore import Qt, QTimer, QSettings, QLocale
 from qgis.PyQt.QtWidgets import (
     QAction, QDockWidget, QWidget, QVBoxLayout, QHBoxLayout, QLabel,
