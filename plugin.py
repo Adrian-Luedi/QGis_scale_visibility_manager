@@ -68,7 +68,7 @@ class ScaleVisibilityManager:
         layout = QVBoxLayout(root)
         layout.addWidget(QLabel('Massstabsnenner (z. B. 5000 = 1:5 000). Änderungen gelten sofort.'))
         self.table = QTableWidget(0, 4)
-        self.table.setHorizontalHeaderLabels(['Layer', 'Aktiv', 'Min (hineingezoomt)', 'Max (herausgezoomt)'])
+        self.table.setHorizontalHeaderLabels(['Layer', 'Aktiv', 'Min (herausgezoomt)', 'Max (hineingezoomt)'])
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
         for col in (1, 2, 3):
             self.table.horizontalHeader().setSectionResizeMode(col, QHeaderView.ResizeToContents)
@@ -78,10 +78,10 @@ class ScaleVisibilityManager:
         layout.addWidget(self.table)
         controls = QHBoxLayout()
         controls.addWidget(QLabel('Auswahl: Min 1:'))
-        self.batch_min = self._spin(5000)
+        self.batch_min = self._spin(100000)
         controls.addWidget(self.batch_min)
         controls.addWidget(QLabel('Max 1:'))
-        self.batch_max = self._spin(100000)
+        self.batch_max = self._spin(5000)
         controls.addWidget(self.batch_max)
         apply_btn = QPushButton('Auf Auswahl anwenden')
         apply_btn.clicked.connect(self.apply_selected)
@@ -160,20 +160,20 @@ class ScaleVisibilityManager:
         layer = self._layer(lid)
         if not layer:
             return
-        # QGIS API: minimumScale = zoomed-out bound (larger denominator),
-        # maximumScale = zoomed-in bound (smaller denominator).
+        # QGIS: minimumScale = herausgezoomte Grenze (groesserer Nenner),
+        # maximumScale = hineingezoomte Grenze (kleinerer Nenner).
         row = self._row_for(lid)
         if row < 0:
             return
-        near = self.table.cellWidget(row, 2).value()
-        far = self.table.cellWidget(row, 3).value()
-        if near > far and far != 0:
+        far = self.table.cellWidget(row, 2).value()
+        near = self.table.cellWidget(row, 3).value()
+        if far != 0 and near > far:
             QMessageBox.warning(self.dock, 'Ungültiger Bereich',
-                                'Die hineingezoomte Grenze darf nicht grösser als die herausgezoomte sein.')
+                                'Der Nenner für Max (hineingezoomt) darf nicht grösser als Min (herausgezoomt) sein.')
             self.refresh()
             return
-        layer.setMaximumScale(near)
         layer.setMinimumScale(far)
+        layer.setMaximumScale(near)
         layer.triggerRepaint()
         QgsProject.instance().setDirty(True)
         self.iface.mapCanvas().refresh()
@@ -189,9 +189,9 @@ class ScaleVisibilityManager:
         if not rows:
             QMessageBox.information(self.dock, 'Keine Auswahl', 'Bitte zuerst Layer-Zeilen auswählen.')
             return
-        near, far = self.batch_min.value(), self.batch_max.value()
-        if near > far and far != 0:
-            QMessageBox.warning(self.dock, 'Ungültiger Bereich', 'Min muss kleiner oder gleich Max sein.')
+        far, near = self.batch_min.value(), self.batch_max.value()
+        if far != 0 and near > far:
+            QMessageBox.warning(self.dock, 'Ungültiger Bereich', 'Der Nenner für Min (herausgezoomt) muss grösser oder gleich Max (hineingezoomt) sein.')
             return
         for row in rows:
             lid = self.table.item(row, 0).data(Qt.UserRole)
