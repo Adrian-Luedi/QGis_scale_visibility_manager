@@ -373,7 +373,7 @@ class ScaleVisibilityManager:
             parent = parent.parent()
         full_path = ' / '.join(groups + [layer.name()])
         if self.short_layer_name.isChecked():
-            display_path = ' / '.join([group[:5] for group in groups] + [layer.name()[:10]])
+            display_path = '/'.join([group[:5] for group in groups] + [layer.name()[:10]])
         else:
             display_path = full_path
         item = QTableWidgetItem(display_path)
